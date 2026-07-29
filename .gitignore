@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual Environment
+venv/
+.venv/
+
+# Environment Variables
+.env
+
+# macOS
+.DS_Store
+
+# Chroma Database
+data/chroma_db/
+
+# Uploaded Files
+uploads/
+
+# Streamlit
+.streamlit/secrets.toml
