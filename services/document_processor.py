@@ -2,17 +2,23 @@ from services.document_loader import DocumentLoader
 from services.chunker import TextChunker
 from services.embeddings import EmbeddingService
 from services.vectorstore import VectorStoreService
+
+
 class DocumentProcessor:
 
     @staticmethod
-    def process_document(file_path):
+    def process_document(file_path, original_filename=None):
         """
-        Process a single document and return its chunks.
+        Process a single document and return chunked Document objects
+        with metadata preserved.
         """
 
-        text = DocumentLoader.load_document(file_path)
+        documents = DocumentLoader.load_document(
+            file_path,
+            original_filename
+        )
 
-        chunks = TextChunker.split_text(text)
+        chunks = TextChunker.split_documents(documents)
 
         return chunks
 

@@ -16,8 +16,22 @@ venv/
 # Chroma Database
 data/chroma_db/
 
+# User uploaded study materials
+data/uploads/
+
 # Uploaded Files
 uploads/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Runtime logs
+logs/
+
+# Study materials (if these are user uploads, not project assets)
+data/*.pdf
+data/*.pptx
+data/*.ppt
+
+# Jupyter
+.ipynb_checkpoints/

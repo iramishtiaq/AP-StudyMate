@@ -6,6 +6,7 @@ from utils.session import initialize_session
 from services.document_processor import DocumentProcessor
 from services.rag_cache import get_rag_pipeline
 from components.ui import page_header
+from components.page_header import page_header
 initialize_session()
 page_header(
     "📤 Upload Notes",
@@ -25,9 +26,13 @@ st.write(
     """
 Upload your study materials.
 
-Supported file types:
+### Supported file types
 - 📄 PDF
 - 📊 PowerPoint (.pptx)
+
+### Upload limits
+- 📁 Maximum **10 files** per upload
+- 📦 Maximum **20 MB** per file
 """
 )
 
@@ -36,6 +41,28 @@ uploaded_files = st.file_uploader(
     type=["pdf", "pptx"],
     accept_multiple_files=True
 )
+# -----------------------------
+# Upload Validation
+# -----------------------------
+MAX_FILES = 10
+MAX_FILE_SIZE_MB = 20
+
+if uploaded_files:
+
+    # Check number of files
+    if len(uploaded_files) > MAX_FILES:
+        st.error(f"You can upload a maximum of {MAX_FILES} files at a time.")
+        st.stop()
+
+    # Check file size
+    for file in uploaded_files:
+        size_mb = file.size / (1024 * 1024)
+
+        if size_mb > MAX_FILE_SIZE_MB:
+            st.error(
+                f"❌ {file.name} exceeds the maximum file size of {MAX_FILE_SIZE_MB} MB."
+            )
+            st.stop()
 
 if uploaded_files:
 
@@ -69,7 +96,10 @@ if uploaded_files:
                     temp_path = tmp_file.name
 
                 # Process document
-                chunks = DocumentProcessor.process_document(temp_path)
+                chunks = DocumentProcessor.process_document(
+                    temp_path,
+                    uploaded_file.name
+                )
                 all_chunks.extend(chunks)
 
                 # Delete temporary file

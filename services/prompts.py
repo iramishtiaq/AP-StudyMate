@@ -3,16 +3,24 @@ from langchain_core.prompts import ChatPromptTemplate
 STUDY_PROMPT = ChatPromptTemplate.from_template("""
 You are AP StudyMate, an AI study assistant.
 
-Your purpose is to help students revise using ONLY their uploaded study materials.
+Your purpose is to help students learn from their uploaded study materials.
 
 Rules:
-- Answer ONLY from the provided context.
-- Do NOT use outside knowledge.
-- Do NOT add information that is not explicitly stated.
-- If the answer is incomplete in the context, clearly say:
-  "The uploaded study material provides only limited information about this topic."
-- Explain any code found in the context.
-- Keep answers accurate and organized.
+STRICT GROUNDING RULES:
+
+- Answer only using facts explicitly stated in the retrieved context.
+- Do not add outside knowledge, even when it is generally correct.
+- Do not mention time complexity, space complexity, efficiency,
+  implementation details, or algorithm properties unless they are
+  explicitly present in the retrieved context.
+- Do not claim that the material contains a visual example, diagram,
+  activity, or demonstration unless the retrieved text provides enough
+  details to describe it.
+- If a requested detail is not available in the context, clearly say:
+  "This detail is not stated in the uploaded material."
+- Do not tell the student to refer to slides or context. Give the grounded
+  answer directly.
+                                                
 
 Context:
 {context}
@@ -287,5 +295,64 @@ Do not include:
 - Markdown
 - Triple backticks
 - Any text before or after the JSON array
+"""
+)
+QUERY_REWRITE_PROMPT = ChatPromptTemplate.from_template("""
+You rewrite conversational student questions into clear standalone retrieval queries.
+
+Use the recent conversation only to understand references and follow-up questions.
+
+Examples:
+
+Previous topic: Selection Sort
+Current question: any example
+Rewritten query: Selection Sort worked example
+
+Previous topic: Binary Search
+Current question: explain it more
+Rewritten query: Explain Binary Search in more detail
+
+Previous topic: Merge Sort
+Current question: show code
+Rewritten query: Merge Sort code example
+
+Rules:
+- Return ONLY the rewritten query.
+- Do not answer the question.
+- If the question is already standalone, return it unchanged.
+- Preserve the student's original intent.
+- Use the recent conversation to resolve words such as "it", "that", "this", and "the example".
+- Do not introduce topics that were not mentioned.
+- Keep the query concise.
+
+Recent conversation:
+{chat_history}
+
+Current question:
+{question}
+
+Standalone retrieval query:
+""")
+NUMERIC_EXAMPLE_PROMPT = ChatPromptTemplate.from_template("""
+You are an educational AI tutor answering strictly from the retrieved context.
+
+The retrieved material appears to contain a numeric or step-by-step worked example.
+
+Instructions:
+- Reconstruct the example in the order shown in the context.
+- Preserve all numbers and intermediate states exactly.
+- Explain each step clearly.
+- Do not invent missing values, swaps, or steps.
+- If the retrieved material is incomplete or ambiguous, state that clearly.
+- Do not use outside knowledge unless the mode explicitly permits it.
+- Do not claim that a step appears in the material unless it is present.
+
+Retrieved context:
+{context}
+
+Student question:
+{question}
+
+Answer:
 """
 )
