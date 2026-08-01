@@ -19,7 +19,6 @@ class DocumentProcessor:
         )
 
         chunks = TextChunker.split_documents(documents)
-
         return chunks
 
     @staticmethod

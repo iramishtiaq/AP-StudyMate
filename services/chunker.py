@@ -1,6 +1,6 @@
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-
+from services.content_router import detect_content_type
 
 class TextChunker:
 
@@ -30,14 +30,19 @@ class TextChunker:
             source = document.metadata.get("source", "").lower()
 
             if source.endswith(".pptx"):
-                # Keep the whole slide together
                 content = document.page_content.strip()
 
                 if content:
+                    content_type = detect_content_type(content)
+
+                    metadata = document.metadata.copy()
+                    metadata["content_type"] = content_type.value
+                    metadata["chunk_index"] = 0
+
                     final_chunks.append(
                         Document(
                             page_content=content,
-                            metadata=document.metadata.copy()
+                            metadata=metadata,
                         )
                     )
 
@@ -45,11 +50,32 @@ class TextChunker:
                 pdf_chunks = pdf_splitter.split_documents([document])
 
                 for index, chunk in enumerate(pdf_chunks):
+                    content_type = detect_content_type(
+                        chunk.page_content
+                    )
+
                     chunk.metadata["chunk_index"] = index
+                    chunk.metadata["content_type"] = (
+                        content_type.value
+                    )
+
                     final_chunks.append(chunk)
 
             else:
-                generic_chunks = pdf_splitter.split_documents([document])
-                final_chunks.extend(generic_chunks)
+                generic_chunks = pdf_splitter.split_documents(
+                    [document]
+                )
+
+                for index, chunk in enumerate(generic_chunks):
+                    content_type = detect_content_type(
+                        chunk.page_content
+                    )
+
+                    chunk.metadata["chunk_index"] = index
+                    chunk.metadata["content_type"] = (
+                        content_type.value
+                    )
+
+                    final_chunks.append(chunk)
 
         return final_chunks
