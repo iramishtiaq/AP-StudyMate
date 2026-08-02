@@ -25,7 +25,7 @@ from services.prompts import (
     QUERY_REWRITE_PROMPT,
 
 )
-MIN_CONFIDENCE_SCORE = 0.45
+MIN_CONFIDENCE_SCORE = 0.35
 INPUT_PRICE = 0.15 / 1_000_000
 OUTPUT_PRICE = 0.60 / 1_000_000
 DEBUG = False
@@ -82,6 +82,68 @@ class RAGPipeline:
             key=lambda item: item[1],
             reverse=True
         )
+    def detect_query_content_type(self, question):
+        """
+        Infer which chunk content type should be preferred for a query.
+
+        Returns one of:
+        - code
+        - numeric_example
+        - formula
+        - text
+        """
+
+        question_lower = question.lower()
+
+        code_terms = [
+            "code",
+            "java",
+            "method",
+            "function",
+            "class",
+            "loop",
+            "recursive call",
+            "base case",
+            "implementation",
+            "program",
+            "syntax",
+        ]
+
+        numeric_example_terms = [
+            "example",
+            "worked example",
+            "step by step",
+            "walk through",
+            "trace",
+            "iteration",
+            "pass",
+            "swap",
+            "show the steps",
+            "how does it work with",
+        ]
+
+        formula_terms = [
+            "formula",
+            "equation",
+            "calculate",
+            "calculation",
+            "complexity",
+            "big o",
+            "time complexity",
+            "space complexity",
+            "percentage",
+        ]
+
+        if any(term in question_lower for term in code_terms):
+            return "code"
+
+        if any(term in question_lower for term in numeric_example_terms):
+            return "numeric_example"
+
+        if any(term in question_lower for term in formula_terms):
+            return "formula"
+
+        return "text"
     def cosine_similarity(self, vector_a, vector_b):
         """
         Return cosine similarity between two embedding vectors.
@@ -367,7 +429,40 @@ class RAGPipeline:
             question,
             k=30
         )
+        preferred_content_type = self.detect_query_content_type(question)
 
+        reranked_results = []
+
+        for doc, score in results:
+
+            adjusted_score = score
+
+            if (
+                doc.metadata.get("content_type")
+                == preferred_content_type
+            ):
+                adjusted_score += 0.08
+
+            reranked_results.append(
+                (doc, adjusted_score)
+            )
+
+        reranked_results.sort(
+            key=lambda x: x[1],
+            reverse=True,
+        )
+
+        results = reranked_results
+        if DEBUG:
+            print("\nTop retrieved chunks:")
+
+            for doc, score in results[:10]:
+                print(
+                    f"{score:.3f}",
+                    doc.metadata.get("page"),
+                    doc.metadata.get("content_type"),
+                    doc.page_content[:80].replace("\n", " ")
+                )
         original_best_score = max(
             score for _, score in results
         ) if results else 0.0
@@ -423,7 +518,7 @@ class RAGPipeline:
             + pptx_results[:pptx_k]
             + other_results[:1]
         )
-
+       
         selected_results.sort(
             key=lambda item: item[1],
             reverse=True
