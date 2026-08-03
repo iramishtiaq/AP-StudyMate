@@ -1,167 +1,254 @@
-# 📚 AP StudyMate
+# 🎓 AP StudyMate
+### AI-Powered Learning Assistant for AP Students
 
-> An AI-powered study assistant that transforms lecture notes into an interactive learning experience using Retrieval-Augmented Generation (RAG), Large Language Models, and vector search.
+> An intelligent Retrieval-Augmented Generation (RAG) platform that transforms AP course materials into an interactive AI learning experience. Students can upload lecture slides and notes, ask contextual questions, generate personalized revision resources, and receive reliable AI-generated explanations grounded in their own study materials.
 
-AP StudyMate allows students to upload their own study materials (PDFs or PowerPoint presentations) and instantly interact with them through an AI tutor. Instead of manually reviewing notes, students can ask questions, generate revision summaries, practice with quizzes, create flashcards, and reinforce concepts using multiple learning activities.
-
-This project was built as part of my transition into AI Engineering to demonstrate practical experience with modern LLM application development using LangChain, OpenAI, Streamlit, and ChromaDB.
-
----
-
-## 🎯 Motivation
-
-Most AI chatbots answer questions based on their general knowledge. While useful, they aren't ideal for studying specific course material.
-
-The goal of AP StudyMate is to solve this problem by grounding every response in the student's uploaded documents using Retrieval-Augmented Generation (RAG). This enables personalized learning without requiring the model to memorize the content beforehand.
+![Python](https://img.shields.io/badge/Python-3.12-blue?style=for-the-badge&logo=python)
+![Streamlit](https://img.shields.io/badge/Streamlit-Deployed-red?style=for-the-badge&logo=streamlit)
+![LangChain](https://img.shields.io/badge/LangChain-RAG-success?style=for-the-badge)
+![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4.1--mini-black?style=for-the-badge)
+![ChromaDB](https://img.shields.io/badge/VectorDB-ChromaDB-purple?style=for-the-badge)
 
 ---
 
-# ✨ Features
+# 🌐 Live Demo
 
-### 📄 Upload Study Material
+🔗 **Application**  
+https://ap-studymate.streamlit.app/
 
-- Upload PDF and PowerPoint files
-- Automatic text extraction
-- Intelligent text chunking
-- OpenAI embedding generation
-- Persistent Chroma vector database
+🔗 **GitHub Repository**  
+https://github.com/iramishtiaq/AP-StudyMate
 
 ---
 
-### 💬 Learn
+# 📖 Project Overview
 
-Ask natural language questions about your uploaded notes.
+Preparing for Advanced Placement (AP) examinations often requires students to study from multiple learning resources including lecture slides, class notes, worksheets, and practice questions. Searching through hundreds of slides to find a single concept is both time-consuming and inefficient.
 
-The application retrieves the most relevant document chunks before sending them to the LLM, allowing answers to remain focused on the uploaded content.
+**AP StudyMate** addresses this challenge by combining **Retrieval-Augmented Generation (RAG)**, **Large Language Models (LLMs)**, and **semantic search** to create an AI-powered learning assistant that understands a student's own course materials.
 
-Example:
+Unlike traditional AI chatbots that rely solely on general knowledge, AP StudyMate retrieves relevant information from uploaded documents before generating responses. This approach improves answer reliability while keeping explanations grounded in course-specific content.
 
-> "Explain the difference between supervised and unsupervised learning."
+The current version supports:
 
----
+- AP Computer Science A (CSA)
+- AP Computer Science Principles (CSP)
 
-### 📖 Revise
-
-Generate concise revision notes from uploaded material.
-
-Perfect for reviewing large chapters before exams.
+The application has been designed using a modular architecture that enables future expansion to additional AP subjects such as Calculus, Physics, Biology, and Statistics without modifying the core AI pipeline.
 
 ---
 
-### 📝 Multiple Choice Quiz
+# 🎯 Problem Statement
 
-Automatically generate multiple-choice questions from the uploaded documents.
+Students often spend significant time navigating lecture slides and notes before they can begin effective revision. Existing AI assistants provide generic explanations that may not align with course-specific terminology or teaching materials.
 
-Features:
-
-- Adjustable difficulty
-- Configurable number of questions
-- Instant scoring
-- Answer explanations
+AP StudyMate solves this problem by allowing students to interact directly with their own learning resources through natural language. The system retrieves relevant content from uploaded documents and generates responses that remain grounded in those materials, reducing hallucinations and improving learning efficiency.
 
 ---
 
-### 🃏 Flashcards
+# 🚀 Core Capabilities
 
-Generate AI-powered flashcards for quick revision and active recall.
+## 📂 Intelligent Knowledge Base
 
----
-
-### ✅ True / False
-
-Practice key concepts using automatically generated True/False questions with explanations.
-
----
-
-### ✍️ Fill in the Blank
-
-Generate interactive fill-in-the-blank exercises that encourage students to actively recall important concepts.
+- Upload PDF lecture notes
+- Upload PowerPoint (PPT/PPTX) slides
+- Automatic document parsing
+- Content-aware chunking
+- OpenAI embeddings
+- ChromaDB vector database
 
 ---
 
-# 🏗️ System Architecture
+## 📚 AI Learning Assistant
 
-```
-                Upload Documents
-                       │
-                       ▼
-            Text Extraction
-                       │
-                       ▼
-              Text Chunking
-                       │
-                       ▼
-          OpenAI Embeddings API
-                       │
-                       ▼
-           Chroma Vector Database
-                       │
-                       ▼
-               Similarity Search
-                       │
-                       ▼
-           Retrieved Context Chunks
-                       │
-                       ▼
-                 OpenAI GPT Model
-                       │
-                       ▼
-             Streamlit User Interface
-```
+### Study Mode
+
+Provides responses strictly grounded in uploaded course materials.
+
+**Capabilities**
+
+- Retrieval-Augmented Question Answering
+- Source Citations
+- Retrieval Confidence Indicator
+- Hallucination Reduction
+- Course-aware document retrieval
 
 ---
 
-# 🛠️ Technology Stack
+### 👨‍🏫 Tutor Mode
 
-| Category | Technology |
-|-----------|------------|
-| Programming Language | Python |
+Acts as an interactive AI tutor that explains concepts naturally while remaining grounded in uploaded notes.
+
+**Capabilities**
+
+- Conversational tutoring
+- Step-by-step explanations
+- Context-aware responses
+- Follow-up question understanding
+- Query rewriting
+- Example generation
+
+---
+
+## 📝 Revision Tools
+
+Generate revision resources automatically.
+
+- AI Summaries
+- Revision Notes
+- Key Concept Extraction
+- AI-generated Mermaid Mind Maps
+
+---
+
+## 🧠 Practice Tools
+
+Automatically generate learning activities from uploaded study materials.
+
+- Quiz Generation
+- Flashcards
+- True / False Questions
+- Fill-in-the-Blank Questions
+
+---
+
+## 📊 Analytics Dashboard
+
+Monitor AI performance and application usage.
+
+Tracks
+
+- Response latency
+- Token usage
+- Estimated API cost
+- User feedback
+- Confidence score
+- Guardrail activation
+
+---
+
+# 🏗 System Architecture
+
+<p align="center">
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/e595dac4-323f-4059-bffd-9aa2c63b2328" />
+</p>
+---
+
+# 🧠 AI Pipeline
+
+The application extends a traditional Retrieval-Augmented Generation workflow with additional AI engineering components.
+
+### Retrieval Layer
+
+- Semantic vector search
+- Content-aware chunking
+- Confidence scoring
+- Course-aware retrieval
+
+### Conversation Layer
+
+- Conversational memory
+- Query rewriting
+- Context caching
+- Multi-turn interactions
+
+### Generation Layer
+
+- Study Mode
+- Tutor Mode
+- Revision generation
+- Practice generation
+
+### Monitoring Layer
+
+- Feedback logging
+- Token tracking
+- Latency monitoring
+- Cost estimation
+
+---
+
+# 💡 Design Decisions
+
+Several architectural decisions were made to improve system reliability, scalability, and user experience.
+
+### Retrieval-Augmented Generation (RAG)
+
+Responses are generated from retrieved study materials instead of relying solely on model knowledge, reducing hallucinations and improving answer reliability.
+
+### Content-aware Chunking
+
+Different chunking strategies preserve Java code, numerical examples, and formulas to improve retrieval quality.
+
+### Conversational Memory
+
+Previous conversation context is reused when appropriate, enabling natural follow-up questions without repeating document retrieval.
+
+### Query Rewriting
+
+Ambiguous follow-up questions are automatically rewritten into standalone queries, improving retrieval accuracy.
+
+### Modular Architecture
+
+The application is designed so additional AP subjects can be added with minimal modifications to the core RAG pipeline.
+
+---
+
+# 🔬 Engineering Highlights
+
+This project demonstrates several production-oriented AI engineering concepts.
+
+- Retrieval-Augmented Generation (RAG)
+- Semantic Search
+- OpenAI Embeddings
+- Chroma Vector Database
+- Conversational Memory
+- Query Rewriting
+- Context Caching
+- Content-aware Chunking
+- Prompt Engineering
+- Confidence Scoring
+- Source Attribution
+- AI Guardrails
+- Feedback Collection
+- Latency Monitoring
+- Token & Cost Tracking
+- Modular Multi-course Architecture
+
+---
+
+# ⚙ Technology Stack
+
+| Category | Technologies |
+|-----------|--------------|
 | Frontend | Streamlit |
-| LLM | OpenAI GPT |
-| Framework | LangChain |
+| Language | Python 3.12 |
+| LLM | OpenAI GPT-4.1-mini |
+| AI Framework | LangChain |
 | Vector Database | ChromaDB |
 | Embeddings | OpenAI Embeddings |
-| Document Processing | PyMuPDF, python-pptx |
-| Environment | Python Virtual Environment |
-| Version Control | Git & GitHub |
+| PDF Processing | PyMuPDF |
+| PowerPoint Processing | python-pptx |
 
 ---
 
-# 📂 Project Structure
+# 📁 Project Structure
 
-```
+```text
 AP-StudyMate/
-│
-├── assets/
-├── components/
-├── data/
-├── pages/
-├── services/
-├── utils/
 │
 ├── app.py
 ├── config.py
 ├── requirements.txt
+│
+├── components/
+├── pages/
+├── services/
+├── utils/
+├── data/
+├── logs/
 └── README.md
 ```
-
-The project follows a modular architecture where document processing, retrieval, prompt generation, and UI components are separated into individual modules for maintainability and future scalability.
-
----
-
-# 🧠 AI Concepts Demonstrated
-
-This project showcases several core concepts used in modern LLM applications:
-
-- Retrieval-Augmented Generation (RAG)
-- Semantic Search
-- Vector Embeddings
-- Similarity Search
-- Prompt Engineering
-- Context Injection
-- Large Language Model Integration
-- Document Processing Pipeline
-- Interactive AI Applications
 
 ---
 
@@ -170,29 +257,12 @@ This project showcases several core concepts used in modern LLM applications:
 ## Clone the repository
 
 ```bash
-git clone https://github.com/iramishtiaq/AP-StudyMate.git
+git clone https://github.com/YOUR_USERNAME/AP-StudyMate.git
+
 cd AP-StudyMate
 ```
 
-## Create a virtual environment
-
-```bash
-python -m venv venv
-```
-
-## Activate the environment
-
-macOS/Linux
-
-```bash
-source venv/bin/activate
-```
-
-Windows
-
-```bash
-venv\Scripts\activate
-```
+---
 
 ## Install dependencies
 
@@ -200,13 +270,17 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## Configure environment variables
+---
 
-Create a `.env` file in the project root.
+## Configure Environment Variables
 
-```env
+Create a `.env` file.
+
+```text
 OPENAI_API_KEY=your_openai_api_key
 ```
+
+---
 
 ## Run the application
 
@@ -216,53 +290,109 @@ streamlit run app.py
 
 ---
 
-# 📸 Application Preview
-
-Screenshots will be added after deployment.
-
+# 📸 Application Screenshots
 - Home Page
+<p align="center">
+<img width="2940" height="3374" alt="image" src="https://github.com/user-attachments/assets/9e72fe0c-39d5-4cf1-b5fc-4db4fa593f2e" />
+</p>
+
+
 - Upload Documents
-- Learn
-- Revise
-- Quiz
-- Flashcards
-- Practice Activities
+<p align="center">
+<img width="2940" height="2174" alt="screencapture-ap-studymate-streamlit-app-Upload-2026-08-03-22_28_56" src="https://github.com/user-attachments/assets/e0a05c3a-af33-4d8f-8f9c-7e7d715f8b1f" />
+</p>
+
+
+- Learn Page
+<p align="center">
+<img width="2940" height="2404" alt="screencapture-ap-studymate-streamlit-app-Learn-2026-08-03-22_21_34" src="https://github.com/user-attachments/assets/1764dd94-65f7-4709-942e-8d7b8714b55e" />
+</p>
+
+
+- Tutor Mode
+<p align="center">
+<img width="2940" height="4754" alt="screencapture-ap-studymate-streamlit-app-Learn-2026-08-03-22_22_16" src="https://github.com/user-attachments/assets/37c0e17a-eecc-4436-afdf-a899271622c6" />
+</p>
+
+
+- Revision Tools
+  <p align="center">
+  <img width="2940" height="3772" alt="screencapture-ap-studymate-streamlit-app-Revise-2026-08-03-22_22_49" src="https://github.com/user-attachments/assets/43fe6713-50d8-4191-a43d-9644b4317024" />
+  <img width="2940" height="3412" alt="screencapture-ap-studymate-streamlit-app-Revise-2026-08-03-22_23_15" src="https://github.com/user-attachments/assets/b583c5a8-310e-40b0-a9a1-7d724913b038" />
+  <img width="2940" height="2530" alt="screencapture-ap-studymate-streamlit-app-Revise-2026-08-03-22_23_34" src="https://github.com/user-attachments/assets/84429595-fefa-466c-9189-b9629febecfb" />
+  <img width="2940" height="4454" alt="screencapture-ap-studymate-streamlit-app-Revise-2026-08-03-22_24_00" src="https://github.com/user-attachments/assets/7a73cb77-b839-4823-8e3d-39b77677663f" />
+  </p>
+
+
+- Practice Tools
+<p align="center">
+<img width="2940" height="1662" alt="screencapture-ap-studymate-streamlit-app-Practice-2026-08-03-22_24_35" src="https://github.com/user-attachments/assets/4e7e0926-adc8-43a7-a394-356c5d816795" />
+<img width="2940" height="1662" alt="screencapture-ap-studymate-streamlit-app-Practice-2026-08-03-22_24_51" src="https://github.com/user-attachments/assets/7e2a3bed-d152-49bb-a8e5-30d6dd25df8a" />
+<img width="2940" height="1744" alt="screencapture-ap-studymate-streamlit-app-Practice-2026-08-03-22_25_30" src="https://github.com/user-attachments/assets/3f04e24b-20a3-47e2-b464-a09d53b5332f" />
+<img width="2940" height="1662" alt="screencapture-ap-studymate-streamlit-app-Practice-2026-08-03-22_25_53" src="https://github.com/user-attachments/assets/b645b58f-2390-4e1e-bf2f-26de83564ad7" />
+<img width="2940" height="4006" alt="screencapture-ap-studymate-streamlit-app-Practice-2026-08-03-22_26_22" src="https://github.com/user-attachments/assets/deeeb5cd-0550-4021-ad93-f0f6ba9a52dc" />
+</p>
+
+
+- Analytics Dashboard
+<p align="center">
+<img width="2940" height="4228" alt="screencapture-ap-studymate-streamlit-app-Analytics-2026-08-03-22_26_36" src="https://github.com/user-attachments/assets/8c6b7ec8-387b-4cf7-ac28-5231639c2f4b" />
+</p>
 
 ---
 
-# 🚧 Future Improvements
+# 📈 Project Highlights
 
-The current version focuses on building a complete RAG learning platform. Planned improvements include:
-
-- Source citations for every answer
-- Hallucination guardrails
-- Confidence scoring
-- User feedback collection
-- Learning analytics dashboard
-- Conversation memory
-- Multi-document knowledge base
-- User authentication
-- Cloud deployment
+- AI-powered educational platform
+- Multi-page Streamlit application
+- Retrieval-Augmented Generation (RAG)
+- Conversational AI tutor
+- Intelligent document search
+- Modular architecture
+- Deployed on Streamlit Community Cloud
+- Designed for future expansion across AP subjects
 
 ---
 
-# 📈 What I Learned
+# 🔮 Future Roadmap
 
-Building AP StudyMate provided hands-on experience with the complete lifecycle of an AI application—from document ingestion and vector indexing to prompt engineering and frontend integration.
+### Learning Experience
 
-Key lessons included:
+- Adaptive quizzes
+- Personalized revision plans
+- Student progress tracking
 
-- Designing modular AI applications
-- Working with vector databases
-- Implementing Retrieval-Augmented Generation
-- Structuring prompts for reliable outputs
-- Managing AI workflows with LangChain
-- Building interactive applications with Streamlit
-- Organizing a production-style Python project
+### Platform
+
+- Multi-user authentication
+- Cloud document storage
+- Teacher dashboard
+- Learning analytics
+
+### AI Enhancements
+
+- Voice-enabled AI tutor
+- Image-based question answering
+- Multi-agent learning assistants
+- Support for all AP subjects
 
 ---
 
-# 👩‍💻 About the Developer
+# 📚 Lessons Learned
+
+Building AP StudyMate provided valuable experience in designing production-oriented AI applications.
+
+Key learnings include:
+
+- Designing Retrieval-Augmented Generation (RAG) pipelines
+- Improving retrieval quality through content-aware chunking
+- Implementing conversational memory and query rewriting
+- Optimizing latency using context caching
+- Building modular AI systems that support future scalability
+
+---
+
+# 👩‍💻 Author
 
 Hi! I'm **Iram Ishtiaq**, a Computer Science educator transitioning into AI Engineering.
 
