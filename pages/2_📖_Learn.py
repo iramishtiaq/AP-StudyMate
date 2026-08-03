@@ -3,6 +3,15 @@ from services.rag_cache import get_rag_pipeline
 from components.page_header import page_header
 from services.conversation_cache import ConversationCache
 from services.feedback_logger import log_feedback
+from config import COURSES
+
+course = COURSES[
+    st.session_state.get("course_id", "ap_csa")
+]
+
+st.caption(
+    f"{course['icon']} Current Course: {course['name']}"
+)
 # -------------------------------------------------
 # Page Configuration
 # -------------------------------------------------
@@ -88,11 +97,11 @@ def display_assistant_metadata(message):
         return
 
     if confidence == "High":
-        st.success("🟢 Confidence: High")
+        st.success("🟢 Retrieval Confidence: High")
     elif confidence == "Medium":
-        st.warning("🟡 Confidence: Medium")
+        st.warning("🟡 Retrieval Confidence: Medium")
     elif confidence == "Low":
-        st.error("🔴 Confidence: Low")
+        st.error("🔴 Retrieval Confidence: Low")
 
     if not sources:
         return

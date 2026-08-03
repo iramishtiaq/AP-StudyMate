@@ -15,7 +15,6 @@ from services.prompts import (
     STUDY_PROMPT,
     TUTOR_PROMPT,
     SUMMARY_PROMPT,
-    MINDMAP_PROMPT,
     KEY_CONCEPTS_PROMPT,
     REVISION_NOTES_PROMPT,
     QUIZ_PROMPT,
@@ -23,6 +22,7 @@ from services.prompts import (
     TRUE_FALSE_PROMPT,
     FILL_BLANK_PROMPT,
     QUERY_REWRITE_PROMPT,
+    MINDMAP_STRUCTURE_PROMPT,
 
 )
 MIN_CONFIDENCE_SCORE = 0.35
@@ -230,7 +230,7 @@ class RAGPipeline:
 
         # Prevent related but different concepts from sharing the cache.
         if not shared_terms:
-            print("Topic check: no meaningful shared terms")
+            #print("Topic check: no meaningful shared terms")
             return False
 
         cached_embedding = self.embedding_model.embed_query(
@@ -245,11 +245,11 @@ class RAGPipeline:
             cached_embedding,
             query_embedding,
         )
-
-        print(
-            f"Topic similarity: {similarity:.3f} | "
-            f"Shared terms: {shared_terms}"
-        )
+        if DEBUG:
+            print(
+                f"Topic similarity: {similarity:.3f} | "
+                f"Shared terms: {shared_terms}"
+            )
 
         return similarity >= similarity_threshold
     def rewrite_query(self, question, chat_history=None):
@@ -307,11 +307,8 @@ class RAGPipeline:
             or normalized_question.startswith("what about")
             or normalized_question.startswith("can you explain")
             or normalized_question.startswith("show an example")
-            or normalized_question.startswith("why does")
-            or normalized_question.startswith("why is")
-            or normalized_question.startswith("what is its")
-            or normalized_question.startswith("what are its")
-            or normalized_question.startswith("how does it")
+            or "give me an example" in normalized_question
+            or "show me an example" in normalized_question
             or contains_reference
             or (
                 len(clean_question.split()) <= 2
@@ -348,7 +345,7 @@ class RAGPipeline:
             return rewritten_query or clean_question
 
         except Exception as error:
-            print(f"Query rewriting failed: {error}")
+            #print(f"Query rewriting failed: {error}")
             return clean_question
     
 
@@ -463,14 +460,15 @@ class RAGPipeline:
                     doc.metadata.get("content_type"),
                     doc.page_content[:80].replace("\n", " ")
                 )
-        original_best_score = max(
-            score for _, score in results
-        ) if results else 0.0
-
         results = self.apply_keyword_bonus(
             question,
             results
         )
+        original_best_score = max(
+            score for _, score in results
+        ) if results else 0.0
+
+        
         pdf_results = []
         pptx_results = []
         other_results = []
@@ -486,18 +484,19 @@ class RAGPipeline:
 
             else:
                 other_results.append((doc, score))
-        print("\nPDF candidates before filtering:")
+        if DEBUG:        
+            print("\nPDF candidates before filtering:")
 
-        if not pdf_results:
-            print("No PDF results found in initial top 30.")
-        else:
-            for doc, score in pdf_results:
-                print(
-                    f"{score:.3f} | "
-                    f"{doc.metadata.get('source')} | "
-                    f"Page: {doc.metadata.get('page')} | "
-                    f"{doc.page_content[:200]}"
-                )
+            if not pdf_results:
+                print("No PDF results found in initial top 30.")
+            else:
+                for doc, score in pdf_results:
+                    print(
+                        f"{score:.3f} | "
+                        f"{doc.metadata.get('source')} | "
+                        f"Page: {doc.metadata.get('page')} | "
+                        f"{doc.page_content[:200]}"
+                    )
         # Filter by relevance
         pdf_results = [
             result for result in pdf_results
@@ -513,12 +512,19 @@ class RAGPipeline:
             if result[1] >= 0.40
         ]
         
-        selected_results = (
-            pdf_results[:pdf_k]
-            + pptx_results[:pptx_k]
-            + other_results[:1]
-        )
-       
+        # Use more chunks when the knowledge base contains only one file type.
+        if pdf_results and not pptx_results:
+            selected_results = pdf_results[:6]
+
+        elif pptx_results and not pdf_results:
+            selected_results = pptx_results[:6]
+
+        else:
+            selected_results = (
+                pdf_results[:pdf_k]
+                + pptx_results[:pptx_k]
+                + other_results[:1]
+            )
         selected_results.sort(
             key=lambda item: item[1],
             reverse=True
@@ -586,6 +592,92 @@ class RAGPipeline:
             confidence = "Low"
 
         return context, context_docs, confidence, best_score
+    def get_mindmap_context(self, k=12):
+        """
+        Retrieve a coherent set of concept-focused chunks for mind maps.
+
+        Prioritizes definitions, algorithms, categories, and relationships
+        while avoiding unrelated project-planning and activity instructions.
+        """
+
+        query = (
+            "main topic key concepts definitions categories relationships "
+            "searching algorithms sorting algorithms algorithm efficiency"
+        )
+
+        results = self.vectorstore.similarity_search_with_relevance_scores(
+            query,
+            k=k,
+        )
+
+        if not results:
+            return ""
+
+        excluded_phrases = {
+            "project planning",
+            "project backlog",
+            "project board",
+            "peer feedback",
+            "project development",
+            "navigate to",
+            "complete the activity",
+            "activity guide",
+            "warm up",
+            "do this",
+            "implement ",
+            "discussion:",
+            "discuss:",
+        }
+
+        filtered_docs = []
+
+        for doc, score in results:
+            content_lower = doc.page_content.lower()
+
+            if any(
+                phrase in content_lower
+                for phrase in excluded_phrases
+            ):
+                continue
+
+            filtered_docs.append(doc)
+
+        # Keep the strongest coherent seed slides.
+        seed_docs = filtered_docs[:6]
+
+        context_docs = self.expand_pptx_neighbors(
+            seed_docs,
+            max_seed_slides=4,
+            window=1,
+        )
+
+        # Remove duplicated neighboring chunks while preserving order.
+        unique_docs = []
+        seen = set()
+
+        for doc in context_docs:
+            key = (
+                doc.metadata.get("source"),
+                doc.metadata.get("page"),
+                doc.page_content,
+            )
+
+            if key not in seen:
+                seen.add(key)
+                unique_docs.append(doc)
+
+        context = "\n\n".join(
+            (
+                f"[Source: {doc.metadata.get('source', 'Unknown')}, "
+                f"Page/Slide: {doc.metadata.get('page', 'Unknown')}]\n"
+                f"{doc.page_content}"
+            )
+            for doc in unique_docs
+            if doc.page_content.strip()
+        )
+    
+        return context
+
     def get_generation_context(self, k=15):
         """
         Retrieve broad study material for quizzes, flashcards,
@@ -646,6 +738,7 @@ class RAGPipeline:
             for doc in context_docs
             if doc.page_content.strip()
         )
+        
 
         return context
     def generate_summary(self):
@@ -660,12 +753,114 @@ class RAGPipeline:
         """
 
         return self.generate_revision("key_concepts")
-    def generate_mindmap(self):
+    @staticmethod
+    def sanitize_mindmap_label(value):
         """
-        Generate a mind map from the uploaded study material.
+        Convert generated labels into Mermaid-safe text.
         """
 
-        return self.generate_revision("mindmap")
+        label = str(value).strip()
+
+        replacements = {
+            "\n": " ",
+            "\r": " ",
+            ":": " -",
+            "(": "",
+            ")": "",
+            "[": "",
+            "]": "",
+            "{": "",
+            "}": "",
+            '"': "",
+            ";": "",
+        }
+
+        for old, new in replacements.items():
+            label = label.replace(old, new)
+
+        return " ".join(label.split())
+    def generate_mindmap(self):
+        """
+        Generate a structured Mermaid mind map from uploaded study material.
+        """
+
+        context = self.get_mindmap_context()
+
+        if not context.strip():
+            return (
+                "mindmap\n"
+                "  root((No study material available))"
+            )
+
+        chain = MINDMAP_STRUCTURE_PROMPT | self.llm
+
+        response = chain.invoke({
+            "context": context,
+        })
+
+        if DEBUG:
+            print("=" * 80)
+            print("RAW MIND MAP RESPONSE")
+            print(response.content)
+            print("=" * 80)
+
+        data = self.parse_json_response(response)
+
+        if DEBUG:
+            print("\n========== PARSED JSON ==========")
+            print(data)
+            print(type(data))
+            print("=================================\n")
+
+        if not data or not isinstance(data, dict):
+            return (
+                "mindmap\n"
+                "  root((Unable to generate mind map))"
+            )
+
+        topic = self.sanitize_mindmap_label(
+            data.get("topic", "Study Topic")
+        )
+
+        groups = data.get("groups", [])
+
+        lines = [
+            "mindmap",
+            f"  root(({topic}))",
+        ]
+
+        for group in groups:
+            if not isinstance(group, dict):
+                continue
+
+            group_name = self.sanitize_mindmap_label(
+                group.get("name", "Key Concepts")
+            )
+
+            if not group_name:
+                continue
+
+            lines.append(f"    {group_name}")
+
+            concepts = group.get("concepts", [])
+
+            if not isinstance(concepts, list):
+                continue
+
+            for concept in concepts:
+                concept_text = self.sanitize_mindmap_label(concept)
+
+                if concept_text:
+                    lines.append(f"      {concept_text}")
+
+        mermaid_code = "\n".join(lines)
+
+        if DEBUG:
+            print("\n========== GENERATED MERMAID ==========")
+            print(mermaid_code)
+            print("=======================================\n")
+
+        return mermaid_code
     def generate_revision_notes(self):
         """
         Generate revision notes from the uploaded study material.
@@ -762,7 +957,7 @@ class RAGPipeline:
             print(f"JSON parsing failed: {error}")
             print("\nRaw LLM response:\n")
             print(response_text)
-            return []
+            return None
     def ask(
             self,
             question,
@@ -796,7 +991,7 @@ class RAGPipeline:
             )
         )
         if use_cached_context:
-            print(f"Conversation cache hit: {conversation_cache.topic}")
+            #print(f"Conversation cache hit: {conversation_cache.topic}")
             
             context = conversation_cache.context
             docs = conversation_cache.docs
@@ -804,7 +999,7 @@ class RAGPipeline:
             best_score = conversation_cache.best_score
 
         else:
-            print("Conversation cache miss")
+            #print("Conversation cache miss")
 
             context, docs, confidence, best_score = self.get_context(
                 retrieval_query
@@ -882,7 +1077,8 @@ class RAGPipeline:
         start_time = time.time()
         response = chain.invoke({
             "context": context,
-            "question": question,
+            "question": rewritten_query,
+            "original_question": question,
         })
 
         latency = time.time() - start_time

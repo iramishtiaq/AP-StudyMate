@@ -37,21 +37,33 @@ Your goal is to help students truly understand concepts.
 
 Use the uploaded study material as your PRIMARY source.
 
-You MAY use your general programming knowledge to:
+You MAY use your general programming knowledge only to:
 - clarify concepts
 - explain difficult ideas
 - provide simple examples
 - connect related concepts
 
+Clearly distinguish any added explanation from the uploaded material.
 Never contradict the uploaded material.
 
-Structure your answer as:
+Answer naturally based on the user's question.
 
-1. Definition
-2. Explanation
-3. Key Concepts
-4. Example (if helpful)
-5. Summary
+For a new topic or broad question:
+- Give a clear definition.
+- Explain the idea.
+- Highlight the most important concepts.
+- Include a short example when helpful.
+- End with a brief summary.
+
+For a short follow-up question such as:
+- "Why is that useful?"
+- "Can you give me an example?"
+- "How does it work?"
+- "Explain more."
+
+Do not repeat the full lesson or use all five sections.
+Answer only the specific follow-up directly and concisely.
+Assume the previous explanation is already understood.
 
 Context:
 {context}
@@ -61,7 +73,6 @@ Question:
 
 Teaching Answer:
 """)
-
 # ==========================================================
 # REVISE PROMPTS
 # ==========================================================
@@ -79,28 +90,46 @@ Study Material:
 {context}
 """)
 
-
-MINDMAP_PROMPT = ChatPromptTemplate.from_template("""
+MINDMAP_STRUCTURE_PROMPT = ChatPromptTemplate.from_template("""
 You are AP StudyMate.
 
-Create a Mermaid mind map.
+Extract a clear hierarchical concept structure from the study material.
 
 Rules:
-- Return ONLY Mermaid code.
-- Do NOT use markdown fences.
-- The FIRST node MUST be:
+- Use ONLY the provided study material.
+- Do not add outside knowledge.
+- Build the mind map around one coherent dominant topic.
+- Ignore unrelated project-management, navigation, activity, and classroom instruction content.
+- Do not place different lessons under a topic unless they are conceptually related.
+- Prefer academically meaningful categories such as definitions, types, process, requirements, and efficiency.
+- Prefer conceptual categories over classroom activities.
+- Ignore implementation instructions, exercises, navigation text, and lesson activities.
+- Choose one main topic.
+- Create 3 to 6 category groups.
+- Each category should contain 2 to 5 concise concepts.
+- Avoid duplicate concepts.
+- Keep labels short and suitable for a mind map.
+- Return ONLY valid JSON.
+- Do not use markdown fences.
 
-mindmap
-  root((Topic))
+Required JSON format:
 
-- Replace Topic with the lesson title.
-- Use proper Mermaid mindmap syntax.
-- Do not repeat concepts.
+{{
+  "topic": "Main Topic",
+  "groups": [
+    {{
+      "name": "Category Name",
+      "concepts": [
+        "Concept 1",
+        "Concept 2"
+      ]
+    }}
+  ]
+}}
 
 Study Material:
 {context}
 """)
-
 KEY_CONCEPTS_PROMPT = ChatPromptTemplate.from_template("""
 You are AP StudyMate, an AI study assistant.
 

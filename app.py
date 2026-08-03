@@ -3,7 +3,7 @@ from components.ui import load_css
 from components.hero import hero
 from components.course_card import course_card
 from components.feature_card import feature_card
-
+from config import COURSES
 import streamlit as st
 
 # ======================================================
@@ -25,23 +25,6 @@ load_css()
 # ======================================================
 
 hero()
-
-# ======================================================
-# Platform Overview
-# ======================================================
-
-st.markdown("## 🚀 Platform Overview")
-
-col1, col2, col3 = st.columns(3)
-
-with col1:
-    st.metric("Courses", "2")
-
-with col2:
-    st.metric("AI Features", "4")
-
-with col3:
-    st.metric("Learning", "24/7")
 
 # ======================================================
 # Course Selection
@@ -70,13 +53,14 @@ with col1:
         button_text="🚀 Start Learning",
         key="csa",
     ):
-        st.session_state.course = "AP Computer Science A"
+        st.session_state.course_id = "ap_csa"
+        st.session_state.course = COURSES["ap_csa"]["name"]
 
 with col2:
 
     if course_card(
         icon="🌐",
-        title="AP Computer Science Principles",
+        title="AP CSP",
         description="Explore computing, the Internet, cybersecurity, data, and artificial intelligence.",
         features=[
             "AI Tutor",
@@ -88,46 +72,10 @@ with col2:
         button_text="🚀 Start Learning",
         key="csp",
     ):
-        st.session_state.course = "AP Computer Science Principles"
+        st.session_state.course_id = "ap_csp"
+        st.session_state.course = COURSES["ap_csp"]["name"]
 
-# ======================================================
-# Features
-# ======================================================
 
-st.divider()
-
-st.markdown("## ⭐ Everything You Need to Succeed")
-st.caption("Study smarter with AI-powered learning tools.")
-
-c1, c2, c3, c4 = st.columns(4)
-
-with c1:
-    feature_card(
-        "📤",
-        "Upload",
-        "Upload PDFs and PowerPoint presentations to build your personal AI knowledge base."
-    )
-
-with c2:
-    feature_card(
-        "📖",
-        "Learn",
-        "Chat with your AI tutor and receive answers grounded in your uploaded study materials."
-    )
-
-with c3:
-    feature_card(
-        "🧠",
-        "Revise",
-        "Generate concise summaries, revision notes, and key concepts instantly."
-    )
-
-with c4:
-    feature_card(
-        "🎯",
-        "Practice",
-        "Strengthen your understanding with AI-generated quizzes and practice activities."
-    )
 
 # ======================================================
 # Selected Course

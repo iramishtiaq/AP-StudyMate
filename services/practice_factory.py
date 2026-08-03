@@ -5,7 +5,6 @@ from services.prompts import (
     FILL_BLANK_PROMPT,
     SUMMARY_PROMPT,
     KEY_CONCEPTS_PROMPT,
-    MINDMAP_PROMPT,
     REVISION_NOTES_PROMPT,
 )
 
@@ -22,7 +21,6 @@ def get_practice_prompt(activity: str):
         "fill_blank": FILL_BLANK_PROMPT,
         "summary": SUMMARY_PROMPT,
         "key_concepts": KEY_CONCEPTS_PROMPT,
-        "mindmap": MINDMAP_PROMPT,
         "revision_notes": REVISION_NOTES_PROMPT,
     }
 
