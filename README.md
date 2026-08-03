@@ -35,6 +35,19 @@ The current version supports:
 - AP Computer Science Principles (CSP)
 
 The application has been designed using a modular architecture that enables future expansion to additional AP subjects such as Calculus, Physics, Biology, and Statistics without modifying the core AI pipeline.
+<p align="center">
+<img width="2940" height="3374" alt="image" src="https://github.com/user-attachments/assets/5a5f645b-9974-44af-b8ac-7950cf6ecbec" />
+</p>
+
+# ⭐ Project Highlights
+
+- 🤖 AI-powered learning assistant built with Retrieval-Augmented Generation (RAG)
+- 📚 Supports AP Computer Science A and AP Computer Science Principles
+- 📄 Processes PDF and PowerPoint study materials
+- 💬 Conversational AI tutor with multi-turn memory
+- 🧠 AI-generated summaries, quizzes, flashcards, revision notes, and mind maps
+- 📊 Built-in analytics for latency, token usage, confidence, and user feedback
+- ☁️ Deployed on Streamlit Community Cloud
 
 ---
 
@@ -237,16 +250,14 @@ This project demonstrates several production-oriented AI engineering concepts.
 ```text
 AP-StudyMate/
 │
-├── app.py
-├── config.py
+├── app.py                 # Main application
+├── config.py              # Global configuration
+├── pages/                 # Streamlit pages
+├── services/              # RAG pipeline & AI services
+├── components/            # Reusable UI components
+├── utils/                 # Helper utilities
+├── images/                # README assets
 ├── requirements.txt
-│
-├── components/
-├── pages/
-├── services/
-├── utils/
-├── data/
-├── logs/
 └── README.md
 ```
 
