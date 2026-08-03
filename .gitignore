@@ -3,7 +3,7 @@ __pycache__/
 *.py[cod]
 *.pyo
 
-# Virtual Environment
+# Virtual Environments
 venv/
 .venv/
 
@@ -16,8 +16,23 @@ venv/
 # Chroma Database
 data/chroma_db/
 
-# Uploaded Files
+# User Uploaded Study Materials
+data/uploads/
 uploads/
 
-# Streamlit
+# Streamlit Secrets
 .streamlit/secrets.toml
+
+# Runtime Logs
+logs/
+
+# Temporary Study Materials
+data/*.pdf
+data/*.ppt
+data/*.pptx
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Deployment Test Environment
+deploy_test_env/

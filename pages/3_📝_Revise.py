@@ -66,7 +66,7 @@ if st.button("✨ Generate", use_container_width=True):
             result = rag.generate_revision("summary")
 
         elif revision_type == "🧠 AI Mind Map":
-            result = rag.generate_revision("mindmap")
+            result = rag.generate_mindmap()
 
         elif revision_type == "🔑 Key Concepts":
             result = rag.generate_revision("key_concepts")
